@@ -1,4 +1,4 @@
-forgejo.romaine.life/romaine-life/strip-protocol v0.1.0 h1:n3FctUbjh7P5tNn2sB4fa9fGdUtJgTfIFDhP0kRI9Dg=
-forgejo.romaine.life/romaine-life/strip-protocol v0.1.0/go.mod h1:Lmj3gMy2qieMid+tIIbxgOWJNgy1ubpl8CLW2dCDtcs=
+forgejo.romaine.life/romaine-life/strip-protocol v0.1.1 h1:5eZOnXIv4IrN4a2KASSZ5paLyx/gGxdhSH8/dnOQU8c=
+forgejo.romaine.life/romaine-life/strip-protocol v0.1.1/go.mod h1:Lmj3gMy2qieMid+tIIbxgOWJNgy1ubpl8CLW2dCDtcs=
 golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=
 golang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
