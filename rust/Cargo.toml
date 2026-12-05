@@ -1,0 +1,25 @@
+[package]
+name = "spawn"
+version = "0.1.0"
+edition = "2024"
+description = "Starts a Claude session from a brief in a new background tab of the world, as the Go package forgejo.romaine.life/ordos/spawn does"
+license = "MIT"
+repository = "https://forgejo.romaine.life/ordos/spawn"
+publish = false
+
+[dependencies]
+# The world's language: OptionShow and TabNew, and how a role starts a role (self.Role).
+at-language = { git = "https://forgejo.romaine.life/ordos/language", tag = "v0.1.0" }
+# The caller's integrity level (records.OwnLevel).
+strip-protocol = { git = "https://forgejo.romaine.life/ordos/strip-protocol", tag = "v0.1.24" }
+# Go's os.MkdirAll and WriteFile, filepath.Join, time.Format and %q: the house's ports.
+goos = { git = "https://forgejo.romaine.life/ordos/goos", tag = "v0.1.10" }
+gopath = { git = "https://forgejo.romaine.life/ordos/gopath", tag = "v0.1.5" }
+gotime = { git = "https://forgejo.romaine.life/ordos/gotime", tag = "v0.1.7" }
+gostrings = { git = "https://forgejo.romaine.life/ordos/gostrings", tag = "v0.1.7" }
+
+[dev-dependencies]
+# The comparison reads the Go recorder's cases (compare_test.go): JSON, with protobuf in base64.
+serde_json = "1.0.154"
+base64 = "0.22"
+prost = "0.14"
