@@ -17,9 +17,3 @@ goos = { git = "https://forgejo.romaine.life/ordos/goos" }
 gopath = { git = "https://forgejo.romaine.life/ordos/gopath" }
 gotime = { git = "https://forgejo.romaine.life/ordos/gotime" }
 gostrings = { git = "https://forgejo.romaine.life/ordos/gostrings" }
-
-[dev-dependencies]
-# The comparison reads the Go recorder's cases (compare_test.go): JSON, with protobuf in base64.
-serde_json = "1.0.154"
-base64 = "0.22"
-prost = "0.14"
