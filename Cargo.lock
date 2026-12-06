@@ -260,13 +260,10 @@ name = "spawn"
 version = "0.1.19"
 dependencies = [
  "at-language",
- "base64",
  "goos",
  "gopath",
  "gostrings",
  "gotime",
- "prost",
- "serde_json",
  "strip-protocol",
 ]
 

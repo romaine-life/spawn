@@ -40,13 +40,6 @@ spawn = { git = "https://forgejo.romaine.life/ix/spawn", tag = "<this repo's new
 
 `cargo test`, with a fake world; no tab opens.
 
-The comparison with the Go: in a checkout of v0.1.17, the last tag with the Go,
-`CMP_DIR=<folder> go test -run TestRecord .` records the Go's answers (compare_test.go: 10
-tabs' options, 180 saved briefs, 200 opens, each open's world requests kept with their
-answers), then `CMP_DIR=<folder> cargo test --test compare -- --nocapture` here runs each
-through the Rust, replays every open against the recorded answers, compares each request it
-sends with the Go's, and fails on any difference. Windows and Linux record their own.
-
 ## Shipping
 
 A library: the `release-module` topic tags each merge that changes the code, and a user takes
