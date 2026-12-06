@@ -8,8 +8,8 @@ with the brief as its first prompt, read from a file saved under `~/.claude-spaw
 typed. Below Medium integrity, as a Low claude's tools run, the world refuses a new tab, so the
 session's at-claude host opens it instead (`at-claude open-window`).
 
-- `SaveBrief(home, stem, prompt, now)`: writes the brief and returns its path.
-- `Open(ctx, world, tab)`: asks the world (a connection from the language's generated Go client) for the tab, running the world's at-claude role on that brief.
+- `save_brief(home, stem, prompt, &now)`: writes the brief and returns its path.
+- `open(&world, &tab)`: asks the world for the tab, running the world's at-claude role on that brief.
 
 It reads the caller's integrity through
 [strip-protocol](https://forgejo.romaine.life/ordos/strip-protocol). It was agent-tools'
@@ -19,15 +19,10 @@ It reads the caller's integrity through
 
 ## Using it
 
-```text
-require forgejo.romaine.life/ordos/spawn v0.1.0
-```
-
-## Rust
-
-The same in Rust: the crate `spawn` in `rust/`
-([ATT-145](https://openproject.home.romaine.life/wp/ATT-145)), which the Rust claude-pane
-takes. The Go stays beside it while tmux-strip's Go imports it.
+The crate `spawn` in `rust/` ([ATT-145](https://openproject.home.romaine.life/wp/ATT-145)).
+The Go package it was converted from went with
+[ORD-50](https://openproject.home.romaine.life/wp/ORD-50), once no Go program imported it;
+v0.1.17 is the last tag with it.
 
 ```toml
 spawn = { git = "https://forgejo.romaine.life/ordos/spawn", tag = "<this repo's newest tag>" }
@@ -43,18 +38,16 @@ spawn = { git = "https://forgejo.romaine.life/ordos/spawn", tag = "<this repo's 
 
 ## Testing
 
-`go test ./...`, with a fake world; no tab opens. `cargo test` likewise.
+`cargo test`, with a fake world; no tab opens.
 
-The comparison with the Go: `CMP_DIR=<folder> go test -run TestRecord .` records the Go's
-answers (compare_test.go: 10 tabs' options, 180 saved briefs, 200 opens, each open's world
-requests kept with their answers), then `CMP_DIR=<folder> cargo test --test compare -- --nocapture`
-runs each through the Rust, replays every open against the recorded answers, compares each
-request it sends with the Go's, and fails on any difference. Windows and Linux record their own.
+The comparison with the Go: in a checkout of v0.1.17, the last tag with the Go,
+`CMP_DIR=<folder> go test -run TestRecord .` records the Go's answers (compare_test.go: 10
+tabs' options, 180 saved briefs, 200 opens, each open's world requests kept with their
+answers), then `CMP_DIR=<folder> cargo test --test compare -- --nocapture` here runs each
+through the Rust, replays every open against the recorded answers, compares each request it
+sends with the Go's, and fails on any difference. Windows and Linux record their own.
 
 ## Shipping
 
-A library: the `release-module` topic in
-[pipeline-templates](https://forgejo.romaine.life/romaine-life/pipeline-templates)' `fleet.json`
-tags each merge that changes the code, and every fleet repository whose `go.mod` requires it
-gets a take-up. Forgejo pushes it to its public GitHub copy, which `proxy.golang.org` serves to
-builds outside CI.
+A library: the `release-module` topic tags each merge that changes the code, and a user takes
+the crate by that tag.
