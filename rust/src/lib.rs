@@ -1,5 +1,5 @@
 //! Starts a Claude session from a brief in a new background tab of the world: the Go package
-//! `forgejo.romaine.life/ordos/spawn` in Rust (ATT-145), what /new-window and a follow-up's
+//! `forgejo.romaine.life/ix/spawn` in Rust (ATT-145), what /new-window and a follow-up's
 //! session both do (strip spawn, claude-pane open, AGT-65). The tab runs at-claude, which
 //! every Claude tab is (HOMECFG-246), with the brief as its first prompt, read from a file
 //! saved under ~/.claude-spawn and never typed. Below Medium integrity, as a Low claude's

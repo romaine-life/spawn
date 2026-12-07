@@ -12,7 +12,7 @@ session's at-claude host opens it instead (`at-claude open-window`).
 - `open(&world, &tab)`: asks the world for the tab, running the world's at-claude role on that brief.
 
 It reads the caller's integrity through
-[strip-protocol](https://forgejo.romaine.life/ordos/strip-protocol). It was agent-tools'
+[strip-protocol](https://forgejo.romaine.life/ix/strip-protocol). It was agent-tools'
 `spawn` package until shared packages got repositories of their own
 ([AGT-85](https://openproject.home.romaine.life/wp/AGT-85),
 [AHT-258](https://openproject.home.romaine.life/wp/AHT-258)); strip and claude-pane import it.
@@ -25,7 +25,7 @@ The Go package it was converted from went with
 v0.1.17 is the last tag with it.
 
 ```toml
-spawn = { git = "https://forgejo.romaine.life/ordos/spawn", tag = "<this repo's newest tag>" }
+spawn = { git = "https://forgejo.romaine.life/ix/spawn", tag = "<this repo's newest tag>" }
 ```
 
 - `Tab`, with `options()`, and the `OPTION_*` names.
