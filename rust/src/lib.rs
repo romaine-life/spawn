@@ -110,9 +110,9 @@ pub type Role<'a> = dyn Fn(&str, &[String]) -> Result<Vec<String>, String> + 'a;
 pub struct Process<'a> {
     /// Whether this process runs below Medium integrity, as a Low claude's tools do.
     pub below: &'a dyn Fn() -> bool,
-    /// The argv that starts a role of the world: this build's ordos.exe with the role first,
+    /// The argv that starts a role of the world: this build's ix.exe with the role first,
     /// never a name looked up on PATH nor the hard link this process was started by
-    /// (ordos.md 2.1, at-language's role).
+    /// (ix.md 2.1, at-language's role).
     pub role: &'a Role<'a>,
     /// Runs `at-claude open-window` with these arguments and returns what it printed.
     pub ask_host: &'a dyn Fn(&[String]) -> Result<String, String>,

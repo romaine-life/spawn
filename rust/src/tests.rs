@@ -74,7 +74,7 @@ fn open_at(
         &Process {
             below: &|| low,
             role: &|name, args| {
-                let mut argv = vec![r"C:\ordos\ordos.exe".to_string(), name.to_string()];
+                let mut argv = vec![r"C:\ix\ix.exe".to_string(), name.to_string()];
                 argv.extend(args.iter().cloned());
                 Ok(argv)
             },
@@ -142,7 +142,7 @@ fn at_medium_asks_the_world() {
     assert_eq!(
         p.argv,
         [
-            r"C:\ordos\ordos.exe",
+            r"C:\ix\ix.exe",
             "at-claude",
             "-prompt-file",
             r"C:\Users\n\.claude-spawn\fix-tabs-1.md",
