@@ -154,8 +154,7 @@ pub fn open_with(world: &dyn World, w: &Tab, p: &Process) -> Result<lang::TabId,
         .unwrap_or_default();
     if app != "at-claude" {
         return Err(format!(
-            "the world's {APP_OPTION} is {}: a spawned session runs in at-claude",
-            gostrings::strconv::quote(&app)
+            "the world's {APP_OPTION} is {app:?}: a spawned session runs in at-claude",
         ));
     }
     let mut args = vec!["-prompt-file".to_string(), w.brief.clone()];
@@ -218,10 +217,10 @@ pub fn ask_host(args: &[String]) -> Result<String, String> {
         return Err(format!(
             "at-claude open-window: {} {}",
             exit_status(&out.status),
-            gostrings::strings::trim_space(&String::from_utf8_lossy(&out.stderr))
+            String::from_utf8_lossy(&out.stderr).trim()
         ));
     }
-    Ok(gostrings::strings::trim_space(&String::from_utf8_lossy(&out.stdout)).to_string())
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
 /// An exit as Go's `*exec.ExitError` words it.
@@ -279,10 +278,7 @@ fn through_host(w: &Tab, p: &Process) -> Result<lang::TabId, String> {
     let tab = (p.ask_host)(&args)?;
     match tab.strip_prefix('@').and_then(parse_u32) {
         Some(id) => Ok(lang::TabId { id }),
-        None => Err(format!(
-            "at-claude open-window printed {}, not a tab",
-            gostrings::strconv::quote(&tab)
-        )),
+        None => Err(format!("at-claude open-window printed {tab:?}, not a tab",)),
     }
 }
 

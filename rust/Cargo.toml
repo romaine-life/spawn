@@ -16,4 +16,3 @@ strip-protocol = { git = "https://forgejo.romaine.life/ix/strip-protocol" }
 goos = { git = "https://forgejo.romaine.life/ix/goos" }
 gopath = { git = "https://forgejo.romaine.life/ix/gopath" }
 gotime = { git = "https://forgejo.romaine.life/ix/gotime" }
-gostrings = { git = "https://forgejo.romaine.life/ix/gostrings" }
