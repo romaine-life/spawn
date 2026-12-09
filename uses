@@ -1,0 +1,10 @@
+# What spawn builds against (pipeline-templates suites/c/uses.mjs): a world component as
+# <owner/repo>, an outside library by its name on the world's list (ix/ix release/outside.pin).
+ix/base
+# The world's language: OptionShow and TabNew, and how a role starts a role (lang_self_command).
+ix/language
+# The brief's folder and file, the clock's zone, this process's own file and its integrity.
+ix/platform
+# platform's headers name logline's levels in their log calls, so spawn reads logline's header
+# through them.
+ix/logline
