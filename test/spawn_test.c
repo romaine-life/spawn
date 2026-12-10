@@ -107,7 +107,7 @@ STATUS static enum status fake_role(void *context, str name, const str *args, si
                              struct lang_strs *argv, struct error *err) {
     (void)context;
     (void)err;
-    lang_strs_push(a, argv, STR("C:\\ordos\\ordos.exe"));
+    lang_strs_push(a, argv, STR("C:\\ix\\ix.exe"));
     lang_strs_push(a, argv, name);
     for (size_t i = 0; i < count; i++) {
         lang_strs_push(a, argv, args[i]);
@@ -206,7 +206,7 @@ TEST(at_medium_asks_the_world) {
     EXPECT_EQ(p.asks, 0);
     CHECK_EQ(w.made, 1);
     EXPECT(w.detached);
-    EXPECT_STR_EQ(B(w.argv), STR("C:\\ordos\\ordos.exe|at-claude|-prompt-file|"
+    EXPECT_STR_EQ(B(w.argv), STR("C:\\ix\\ix.exe|at-claude|-prompt-file|"
                                  "C:\\Users\\n\\.claude-spawn\\fix-tabs-1.md|-name|fix-tabs|"));
     EXPECT_STR_EQ(B(w.working_directory), STR("D:\\repos\\at-claude"));
     EXPECT_EQ(w.options, 4);
