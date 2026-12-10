@@ -79,7 +79,7 @@ struct spawn_process {
     bool (*below)(void *context);
     // The argv that starts role name with args, appended to argv (from a): this build's ix.exe
     // with the role first, never a name looked up on PATH nor the link this process was started
-    // by (ix.md 2.1, lang_self_command).
+    // by (ix.md 2.1, lang_self_file).
     enum status (*role)(void *context, str name, const str *args, size_t count, struct allocator *a,
                         struct lang_strs *argv, struct error *err);
     // Runs `at-claude open-window` with args and appends what it printed, trimmed, to out.

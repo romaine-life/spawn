@@ -352,3 +352,15 @@ TEST(the_c_port_has_no_host_to_ask) {
     EXPECT_CONTAINS(error_text(&err), "ORD-166");
     buf_drop(&out);
 }
+
+// The tab's words are this build's ix.exe with the role first; a test program is in no world's
+// folder, so spawn_role says it can't start the role and adds no words.
+TEST(a_role_outside_a_world_s_folder_cant_start) {
+    struct lang_strs argv = {};
+    struct error err;
+    str args[] = {STR("open")};
+    CHECK_NE(spawn_role(nullptr, STR("at-claude"), args, 1, alloc_heap(), &argv, &err), status_ok);
+    EXPECT_CONTAINS(error_text(&err), "starting at-claude: ");
+    EXPECT_EQ(argv.len, 0U);
+    lang_strs_drop(alloc_heap(), &argv);
+}

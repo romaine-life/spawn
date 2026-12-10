@@ -135,13 +135,16 @@ STATUS enum status spawn_role(void *context, str name, const str *args, size_t c
     struct buf file;
     buf_init(&exe, alloc_heap());
     buf_init(&file, alloc_heap());
+    // The tab runs the role in a pane's pseudo-console as this build's ix.exe with the role first;
+    // it starts in process in a native pane once the role draws natively (ORD-724).
     struct error why;
     enum status s = platform_current_exe(&exe, &why);
+    if (s == status_ok) {
+        s = lang_self_file(buf_str(&exe), &file, &why);
+    }
     if (s != status_ok) {
         error_set(err, "starting %.*s: %.*s", (int)name.len, name.ptr, (int)error_text(&why).len,
                   error_text(&why).ptr);
-    } else {
-        s = lang_self_command(name, buf_str(&exe), &file, err);
     }
     if (s == status_ok) {
         lang_strs_push(a, argv, buf_str(&file));
