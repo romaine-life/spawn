@@ -135,8 +135,8 @@ STATUS enum status spawn_role(void *context, str name, const str *args, size_t c
     struct buf file;
     buf_init(&exe, alloc_heap());
     buf_init(&file, alloc_heap());
-    // The tab runs the role in a pane's pseudo-console as this build's ix.exe with the role first;
-    // it starts in process in a native pane once the role draws natively (ORD-724).
+    // This build's ix.exe with the role first: the words of a role call, which the tab starts in
+    // process in a native pane (spawn_open_with's -N).
     struct error why;
     enum status s = platform_current_exe(&exe, &why);
     if (s == status_ok) {
@@ -345,7 +345,9 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
     struct lang_session_id session = {.id = t->session};
     struct lang_target target = {0};
     lang_target_set_session(&target, &session);
-    struct lang_tab_new r = {.target = &target, .detached = true, .program = &program};
+    // A native pane (-N): claude-harness runs in the world's process and draws on the pane's channel,
+    // never a process on a pseudo-console (kb c-world-native-panes-now, ORD-1050).
+    struct lang_tab_new r = {.target = &target, .detached = true, .program = &program, .native = true};
     spawn_tab_options(t, a, &r.options);
     struct lang_tab_new_answer *made = nullptr;
     enum status s = world->tab_new(world->context, &r, &made, err);

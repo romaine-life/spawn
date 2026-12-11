@@ -11,6 +11,7 @@ struct fake_world {
     const char *app; // nullptr: asked below Medium
     size_t made;
     bool detached;
+    bool native;
     struct buf argv; // the argv, each word ending in '|'
     struct buf working_directory;
     size_t options;
@@ -46,6 +47,7 @@ STATUS static enum status fake_tab_new(void *context, const struct lang_tab_new 
     }
     w->made++;
     w->detached = r->detached;
+    w->native = r->native;
     buf_clear(&w->argv);
     for (size_t i = 0; i < r->program->argv.len; i++) {
         buf_put(&w->argv, r->program->argv.items[i]);
@@ -206,6 +208,8 @@ TEST(at_medium_asks_the_world) {
     EXPECT_EQ(p.asks, 0);
     CHECK_EQ(w.made, 1);
     EXPECT(w.detached);
+    // claude-harness runs in a native pane, not as ix.exe on a pseudo-console (ORD-1050).
+    EXPECT(w.native);
     EXPECT_STR_EQ(B(w.argv), STR("C:\\ix\\ix.exe|claude-harness|-prompt-file|"
                                  "C:\\Users\\n\\.claude-spawn\\fix-tabs-1.md|-name|fix-tabs|"));
     EXPECT_STR_EQ(B(w.working_directory), STR("D:\\repos\\claude-harness"));
