@@ -1,5 +1,5 @@
 // The Rust crate's lib.rs, carried over: a tab's options, the saved brief, and the tab opened by
-// the world, or by the session's at-claude host below Medium integrity.
+// the world, or by the session's claude-harness host below Medium integrity.
 #include "spawn.h"
 
 #include <platform.h>
@@ -164,9 +164,9 @@ STATUS enum status spawn_ask_host(void *context, const str *args, size_t count, 
     (void)count;
     (void)out;
     // Not ported (ORD-166): the Rust ran at-claude open-window and read what it printed, and
-    // starting an outsider and reading its output is at-claude's and ix/shell's alone.
-    error_set(err, "at-claude open-window: below Medium integrity the spawning session's at-claude host opens the "
-                   "tab, and asking it isn't in the C port (ORD-166)");
+    // starting an outsider and reading its output is claude-harness's and ix/shell's alone.
+    error_set(err, "claude-harness open-window: below Medium integrity the spawning session's claude-harness host "
+                   "opens the tab, and asking it isn't in the C port (ORD-166)");
     return status_failed;
 }
 
@@ -237,15 +237,15 @@ bool spawn_parse_u32(str s, uint32_t *out) {
     return true;
 }
 
-// Has the at-claude host of the session that spawns the tab open it: the host checks the request
-// and runs claude-pane at its own level, which opens it through the world as spawn_open does
-// there, in the host's own session, which is the spawner's, so the session isn't sent. The
+// Has the claude-harness host of the session that spawns the tab open it: the host checks the
+// request and runs claude-pane at its own level, which opens it through the world as spawn_open
+// does there, in the host's own session, which is the spawner's, so the session isn't sent. The
 // spawner is the session the host is found by, and a follow-up's facts are the only ones it
 // passes on.
 STATUS static enum status through_host(const struct spawn_tab *t, const struct spawn_process *p, uint32_t *tab,
                                 struct error *err) {
     if (t->spawned_by.len == 0) {
-        error_set(err, "below Medium integrity the spawning session's at-claude opens the tab, and no spawning "
+        error_set(err, "below Medium integrity the spawning session's claude-harness opens the tab, and no spawning "
                        "session is named to find it by");
         return status_failed;
     }
@@ -281,7 +281,7 @@ STATUS static enum status through_host(const struct spawn_tab *t, const struct s
             struct buf q;
             buf_init(&q, alloc_heap());
             go_quote(answer, &q);
-            error_set(err, "at-claude open-window printed %.*s, not a tab", (int)q.len, q.ptr);
+            error_set(err, "claude-harness open-window printed %.*s, not a tab", (int)q.len, q.ptr);
             buf_drop(&q);
             s = status_failed;
         }
@@ -320,11 +320,11 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
         return status_failed;
     }
     str app = app_of(options);
-    if (!str_eq(app, STR("at-claude"))) {
+    if (!str_eq(app, STR("claude-harness"))) {
         struct buf q;
         buf_init(&q, a);
         go_quote(app, &q);
-        error_set(err, "the world's " SPAWN_APP_OPTION " is %.*s: a spawned session runs in at-claude", (int)q.len,
+        error_set(err, "the world's " SPAWN_APP_OPTION " is %.*s: a spawned session runs in claude-harness", (int)q.len,
                   q.ptr);
         buf_drop(&q);
         lang_free(a, &lang_options_desc, options);
@@ -338,7 +338,7 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
         args[count++] = t->name;
     }
     struct lang_program program = {.working_directory = t->dir};
-    if (p->role(p->context, STR("at-claude"), args, count, a, &program.argv, err) != status_ok) {
+    if (p->role(p->context, STR("claude-harness"), args, count, a, &program.argv, err) != status_ok) {
         lang_strs_drop(a, &program.argv);
         return status_failed;
     }

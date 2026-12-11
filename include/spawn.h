@@ -1,9 +1,9 @@
 // Starts a Claude session from a brief in a new background tab of the world (ix/spawn, ORD-129):
 // what /new-window and a follow-up's session both do (strip spawn, claude-pane open, AGT-65). The
-// tab runs at-claude, which every Claude tab is (HOMECFG-246), with the brief as its first prompt,
-// read from a file saved under ~/.claude-spawn and never typed. Below Medium integrity, as a Low
-// claude's tools run, the world refuses a new tab, so the session's at-claude host opens it
-// instead (at-claude open-window). The C port of the Rust crate; the Rust is in this
+// tab runs claude-harness, which every Claude tab is (HOMECFG-246), with the brief as its first
+// prompt, read from a file saved under ~/.claude-spawn and never typed. Below Medium integrity, as
+// a Low claude's tools run, the world refuses a new tab, so the session's claude-harness host opens
+// it instead (claude-harness open-window). The C port of the Rust crate; the Rust is in this
 // repository's history.
 #ifndef SPAWN_H
 #define SPAWN_H
@@ -19,7 +19,7 @@ struct spawn_tab {
     bool has_session;
     // The folder the session starts in.
     str dir;
-    // The session's name from its first moment (ATC-190); empty lets at-claude name it.
+    // The session's name from its first moment (ATC-190); empty lets claude-harness name it.
     str name;
     // The saved prompt file, from spawn_save_brief.
     str brief;
@@ -82,7 +82,7 @@ struct spawn_process {
     // by (ix.md 2.1, lang_self_file).
     enum status (*role)(void *context, str name, const str *args, size_t count, struct allocator *a,
                         struct lang_strs *argv, struct error *err);
-    // Runs `at-claude open-window` with args and appends what it printed, trimmed, to out.
+    // Runs `claude-harness open-window` with args and appends what it printed, trimmed, to out.
     enum status (*ask_host)(void *context, const str *args, size_t count, struct buf *out, struct error *err);
     void *context;
 };
@@ -98,7 +98,7 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
 // This process's facts, which spawn_open uses: whether it runs below Medium integrity
 // (platform_own_integrity); the argv that starts a role in this build; and the host's answer,
 // which the C port can't ask for (ORD-166: starting an outsider and reading its output is
-// at-claude's and ix/shell's alone), so it fails saying so.
+// claude-harness's and ix/shell's alone), so it fails saying so.
 bool spawn_below(void *context);
 STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                               struct lang_strs *argv, struct error *err);
