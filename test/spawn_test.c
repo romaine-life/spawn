@@ -81,7 +81,7 @@ static struct spawn_tab tab(void) {
     return (struct spawn_tab){
         .session = 3,
         .has_session = true,
-        .dir = STR("D:\\repos\\at-claude"),
+        .dir = STR("D:\\repos\\claude-harness"),
         .name = STR("fix-tabs"),
         .brief = STR("C:\\Users\\n\\.claude-spawn\\fix-tabs-1.md"),
         .spawned_by = STR("abc-1"),
@@ -151,7 +151,7 @@ TEST(below_medium_asks_the_host) {
     CHECK_EQ(open_at(&w, &t, &p, &got, &err), status_ok);
     EXPECT_EQ(got, 12);
     EXPECT_EQ(p.asks, 1);
-    EXPECT_STR_EQ(B(p.asked), STR("-session|abc-1|-C|D:\\repos\\at-claude|-prompt-file|"
+    EXPECT_STR_EQ(B(p.asked), STR("-session|abc-1|-C|D:\\repos\\claude-harness|-prompt-file|"
                                   "C:\\Users\\n\\.claude-spawn\\fix-tabs-1.md|-name|fix-tabs|-followup|812|"
                                   "-followup-from|claude-abc-1|"));
     buf_drop(&p.asked);
@@ -190,13 +190,13 @@ TEST(a_host_that_prints_no_tab_is_quoted) {
     uint32_t got = 0;
     struct error err;
     CHECK_NE(open_at(&w, &t, &p, &got, &err), status_ok);
-    EXPECT_STR_EQ(error_text(&err), STR("at-claude open-window printed \"no tab\\there\", not a tab"));
+    EXPECT_STR_EQ(error_text(&err), STR("claude-harness open-window printed \"no tab\\there\", not a tab"));
     buf_drop(&p.asked);
     fake_drop(&w);
 }
 
 TEST(at_medium_asks_the_world) {
-    struct fake_world w = fake("at-claude");
+    struct fake_world w = fake("claude-harness");
     struct process p = process(false, "@12");
     struct spawn_tab t = tab();
     uint32_t got = 0;
@@ -206,16 +206,16 @@ TEST(at_medium_asks_the_world) {
     EXPECT_EQ(p.asks, 0);
     CHECK_EQ(w.made, 1);
     EXPECT(w.detached);
-    EXPECT_STR_EQ(B(w.argv), STR("C:\\ix\\ix.exe|at-claude|-prompt-file|"
+    EXPECT_STR_EQ(B(w.argv), STR("C:\\ix\\ix.exe|claude-harness|-prompt-file|"
                                  "C:\\Users\\n\\.claude-spawn\\fix-tabs-1.md|-name|fix-tabs|"));
-    EXPECT_STR_EQ(B(w.working_directory), STR("D:\\repos\\at-claude"));
+    EXPECT_STR_EQ(B(w.working_directory), STR("D:\\repos\\claude-harness"));
     EXPECT_EQ(w.options, 4);
     EXPECT_EQ(w.environment, 0);
     buf_drop(&p.asked);
     fake_drop(&w);
 }
 
-TEST(needs_at_claude) {
+TEST(needs_claude_harness) {
     struct fake_world w = fake("claude-code");
     struct process p = process(false, "@12");
     struct spawn_tab t = tab();
@@ -223,14 +223,14 @@ TEST(needs_at_claude) {
     struct error err;
     CHECK_NE(open_at(&w, &t, &p, &got, &err), status_ok);
     EXPECT_STR_EQ(error_text(&err),
-                  STR("the world's @claude-app is \"claude-code\": a spawned session runs in at-claude"));
+                  STR("the world's @claude-app is \"claude-code\": a spawned session runs in claude-harness"));
     EXPECT_EQ(w.made, 0);
     buf_drop(&p.asked);
     fake_drop(&w);
 }
 
 TEST(a_tab_with_no_session_is_refused) {
-    struct fake_world w = fake("at-claude");
+    struct fake_world w = fake("claude-harness");
     struct process p = process(false, "@12");
     struct spawn_tab t = tab();
     t.has_session = false;
@@ -359,8 +359,8 @@ TEST(a_role_outside_a_world_s_folder_cant_start) {
     struct lang_strs argv = {};
     struct error err;
     str args[] = {STR("open")};
-    CHECK_NE(spawn_role(nullptr, STR("at-claude"), args, 1, alloc_heap(), &argv, &err), status_ok);
-    EXPECT_CONTAINS(error_text(&err), "starting at-claude: ");
+    CHECK_NE(spawn_role(nullptr, STR("claude-harness"), args, 1, alloc_heap(), &argv, &err), status_ok);
+    EXPECT_CONTAINS(error_text(&err), "starting claude-harness: ");
     EXPECT_EQ(argv.len, 0U);
     lang_strs_drop(alloc_heap(), &argv);
 }
