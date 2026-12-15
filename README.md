@@ -53,10 +53,10 @@ if (spawn_open(&world, &tab, &id, &err) != status_ok) {
 
 ## Testing
 
-Ammon builds it and runs its tests under ASan and UBSan, with a leak check at exit:
+anvil/builder builds it and runs its tests under ASan and UBSan, with a leak check at exit:
 
 ```powershell
-ammon . -j 12
+bootstrap test ix/spawn=<this checkout>   # in an ix/ix checkout (ix.md §8.1)
 ```
 
 The tests are the Rust's, on a fake world that keeps what it was asked; no tab opens. Windows

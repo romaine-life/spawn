@@ -1,7 +1,7 @@
 // The Rust's tests.rs (the Go's spawn_test.go), on a world that keeps what it was asked.
 #include "spawn.h"
 
-#include <ammon_test.h>
+#include <test_harness.h>
 #include <platform.h>
 
 #define B(b) buf_str(&(b))
