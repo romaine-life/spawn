@@ -5,8 +5,7 @@ follow-up's session both do (`strip spawn`, `claude-pane open`,
 [AGT-65](https://openproject.home.romaine.life/wp/AGT-65)). The tab runs claude-harness, which
 every Claude tab is ([HOMECFG-246](https://openproject.home.romaine.life/wp/HOMECFG-246)),
 with the brief as its first prompt, read from a file saved under `~/.claude-spawn` and never
-typed. Below Medium integrity, as a Low claude's tools run, the world refuses a new tab, so the
-session's claude-harness host opens it instead (`claude-harness open-window`).
+typed.
 
 In C (ported from Rust in ORD-129), the world component `ix/spawn`, prefix `spawn_`, its API in
 [`include/spawn.h`](include/spawn.h). The Rust is in this repository's history. It was
@@ -19,7 +18,7 @@ agent-tools' `spawn` package until shared packages got repositories of their own
 - `spawn_open(&world, &tab, &id, &err)`: asks the world for the tab, running the world's
   claude-harness role on that brief. `spawn_world_of(w)` makes a `struct spawn_world` of the
   language's `struct lang_world`; a caller that bounds each request in time gives its own.
-  `spawn_open_with` takes the process's facts (integrity, how a role starts, the host) for a test.
+  `spawn_open_with` takes how a role starts, for a test.
 
 ## Using it
 
@@ -42,16 +41,11 @@ if (spawn_open(&world, &tab, &id, &err) != status_ok) {
 | `save_brief(home, stem, prompt, &now)` | `spawn_save_brief(home, stem, prompt, now, utc_offset, &out, &err)` |
 | `World`, `impl World for lang::World` | `struct spawn_world`, `spawn_world_of` |
 | `Process`, `open`, `open_with` | `struct spawn_process`, `spawn_open`, `spawn_open_with` |
-| `below`, `role`, `ask_host` | `spawn_below`, `spawn_role`, `spawn_ask_host` |
+| `role` | `spawn_role` |
 | `parse_u32` | `spawn_parse_u32` |
 
 ## What differs from the Rust
 
-- Not ported (ORD-166): asking the session's claude-harness host (`claude-harness open-window`) and
-  reading what it printed, as starting an outsider and reading its output is claude-harness's and
-  ix/shell's alone. `spawn_ask_host` fails saying so; below Medium integrity the checks before it
-  (a spawning session named, no spawner's name or mode) and the reading of a host's answer are
-  ported and tested through `spawn_open_with`.
 - The brief's folder and file are made through ix/platform, which takes no modes: the Rust asked
   for 0700 and 0600, which only Unix kept.
 - `%q` in the two messages that quote is written for bytes: every byte from 0x80 is kept as it

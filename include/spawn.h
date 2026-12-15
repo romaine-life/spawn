@@ -1,9 +1,7 @@
 // Starts a Claude session from a brief in a new background tab of the world (ix/spawn, ORD-129):
 // what /new-window and a follow-up's session both do (strip spawn, claude-pane open, AGT-65). The
 // tab runs claude-harness, which every Claude tab is (HOMECFG-246), with the brief as its first
-// prompt, read from a file saved under ~/.claude-spawn and never typed. Below Medium integrity, as
-// a Low claude's tools run, the world refuses a new tab, so the session's claude-harness host opens
-// it instead (claude-harness open-window). The C port of the Rust crate; the Rust is in this
+// prompt, read from a file saved under ~/.claude-spawn and never typed. The C port of the Rust crate; the Rust is in this
 // repository's history.
 #ifndef SPAWN_H
 #define SPAWN_H
@@ -29,8 +27,7 @@ struct spawn_tab {
     // session.
     str spawner_name;
     str spawner_mode;
-    // A follow-up's work package (strip spawn) and the session that filed it: the only facts a
-    // tab opened for a session below Medium takes.
+    // A follow-up's work package (strip spawn) and the session that filed it.
     str follow_up;
     str follow_up_from;
 };
@@ -75,34 +72,24 @@ struct spawn_world spawn_world_of(struct lang_world *w);
 
 // What spawn_open_with takes from the process it runs in; a test gives its own.
 struct spawn_process {
-    // Whether this process runs below Medium integrity, as a Low claude's tools do.
-    bool (*below)(void *context);
     // The argv that starts role name with args, appended to argv (from a): this build's ix.exe
     // with the role first, never a name looked up on PATH nor the link this process was started
     // by (ix.md 2.1, lang_self_file).
     enum status (*role)(void *context, str name, const str *args, size_t count, struct allocator *a,
                         struct lang_strs *argv, struct error *err);
-    // Runs `claude-harness open-window` with args and appends what it printed, trimmed, to out.
-    enum status (*ask_host)(void *context, const str *args, size_t count, struct buf *out, struct error *err);
     void *context;
 };
 
-// Opens the tab, in the background, and sets *tab to it. Below Medium integrity it asks the
-// session's host to, and the world isn't asked.
+// Opens the tab, in the background, and sets *tab to it.
 STATUS enum status spawn_open(const struct spawn_world *world, const struct spawn_tab *t, uint32_t *tab,
                               struct error *err);
 // spawn_open with the process's facts given.
 STATUS enum status spawn_open_with(const struct spawn_world *world, const struct spawn_tab *t,
                                    const struct spawn_process *p, uint32_t *tab, struct error *err);
 
-// This process's facts, which spawn_open uses: whether it runs below Medium integrity
-// (platform_own_integrity); the argv that starts a role in this build; and the host's answer,
-// which the C port can't ask for (ORD-166: starting an outsider and reading its output is
-// claude-harness's and ix/shell's alone), so it fails saying so.
-bool spawn_below(void *context);
+// The argv that starts a role in this build, which spawn_open uses.
 STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                               struct lang_strs *argv, struct error *err);
-STATUS enum status spawn_ask_host(void *context, const str *args, size_t count, struct buf *out, struct error *err);
 
 // A decimal uint32 as Go's strconv.ParseUint(s, 10, 32) takes one: digits only, no sign.
 bool spawn_parse_u32(str s, uint32_t *out);

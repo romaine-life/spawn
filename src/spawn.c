@@ -123,11 +123,6 @@ struct spawn_world spawn_world_of(struct lang_world *w) {
 
 // ---- the process
 
-bool spawn_below(void *context) {
-    (void)context;
-    return platform_own_integrity() < PLATFORM_INTEGRITY_MEDIUM;
-}
-
 STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                               struct lang_strs *argv, struct error *err) {
     (void)context;
@@ -156,18 +151,6 @@ STATUS enum status spawn_role(void *context, str name, const str *args, size_t c
     buf_drop(&file);
     buf_drop(&exe);
     return s;
-}
-
-STATUS enum status spawn_ask_host(void *context, const str *args, size_t count, struct buf *out, struct error *err) {
-    (void)context;
-    (void)args;
-    (void)count;
-    (void)out;
-    // Not ported (ORD-166): the Rust ran at-claude open-window and read what it printed, and
-    // starting an outsider and reading its output is claude-harness's and ix/shell's alone.
-    error_set(err, "claude-harness open-window: below Medium integrity the spawning session's claude-harness host "
-                   "opens the tab, and asking it isn't in the C port (ORD-166)");
-    return status_failed;
 }
 
 // ---- opening the tab
@@ -237,59 +220,6 @@ bool spawn_parse_u32(str s, uint32_t *out) {
     return true;
 }
 
-// Has the claude-harness host of the session that spawns the tab open it: the host checks the
-// request and runs claude-pane at its own level, which opens it through the world as spawn_open
-// does there, in the host's own session, which is the spawner's, so the session isn't sent. The
-// spawner is the session the host is found by, and a follow-up's facts are the only ones it
-// passes on.
-STATUS static enum status through_host(const struct spawn_tab *t, const struct spawn_process *p, uint32_t *tab,
-                                struct error *err) {
-    if (t->spawned_by.len == 0) {
-        error_set(err, "below Medium integrity the spawning session's claude-harness opens the tab, and no spawning "
-                       "session is named to find it by");
-        return status_failed;
-    }
-    if (t->spawner_name.len > 0 || t->spawner_mode.len > 0) {
-        error_set(err, "below Medium integrity a new tab takes only a follow-up's facts, not a spawner's name or mode");
-        return status_failed;
-    }
-    str args[12] = {STR("-session"), t->spawned_by, STR("-C"), t->dir, STR("-prompt-file"), t->brief};
-    size_t count = 6;
-    const struct {
-        str flag;
-        str value;
-    } given[] = {
-        {STR("-name"), t->name},
-        {STR("-followup"), t->follow_up},
-        {STR("-followup-from"), t->follow_up_from},
-    };
-    for (size_t i = 0; i < sizeof given / sizeof given[0]; i++) {
-        if (given[i].value.len > 0) {
-            args[count++] = given[i].flag;
-            args[count++] = given[i].value;
-        }
-    }
-    struct buf said;
-    buf_init(&said, alloc_heap());
-    enum status s = p->ask_host(p->context, args, count, &said, err);
-    if (s == status_ok) {
-        str answer = buf_str(&said);
-        uint32_t id = 0;
-        if (answer.len > 0 && answer.ptr[0] == '@' && spawn_parse_u32(str_slice(answer, 1, answer.len - 1), &id)) {
-            *tab = id;
-        } else {
-            struct buf q;
-            buf_init(&q, alloc_heap());
-            go_quote(answer, &q);
-            error_set(err, "claude-harness open-window printed %.*s, not a tab", (int)q.len, q.ptr);
-            buf_drop(&q);
-            s = status_failed;
-        }
-    }
-    buf_drop(&said);
-    return s;
-}
-
 // The app the world's options name: a text value, as the Go's GetText reads it; empty for any
 // other kind or none.
 static str app_of(const struct lang_options *options) {
@@ -305,9 +235,6 @@ static str app_of(const struct lang_options *options) {
 
 STATUS enum status spawn_open_with(const struct spawn_world *world, const struct spawn_tab *t,
                                    const struct spawn_process *p, uint32_t *tab, struct error *err) {
-    if (p->below(p->context)) {
-        return through_host(t, p, tab, err);
-    }
     if (!t->has_session) {
         error_set(err, "no session to open the tab in");
         return status_failed;
@@ -362,6 +289,6 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
 
 STATUS enum status spawn_open(const struct spawn_world *world, const struct spawn_tab *t, uint32_t *tab,
                               struct error *err) {
-    struct spawn_process p = {.below = spawn_below, .role = spawn_role, .ask_host = spawn_ask_host};
+    struct spawn_process p = {.role = spawn_role};
     return spawn_open_with(world, t, &p, tab, err);
 }

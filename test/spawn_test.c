@@ -8,7 +8,7 @@
 
 // What the fake world was asked for, kept: the last TabNew's facts.
 struct fake_world {
-    const char *app; // nullptr: asked below Medium
+    const char *app;
     size_t made;
     bool detached;
     bool native;
@@ -20,11 +20,8 @@ struct fake_world {
 
 STATUS static enum status fake_option_show(void *context, const struct lang_option_show *r, struct lang_options **answer,
                                     struct error *err) {
+    (void)err;
     struct fake_world *w = context;
-    if (w->app == nullptr) {
-        error_set(err, "the world was asked below Medium");
-        return status_failed;
-    }
     if (!r->global || !r->has_name || !str_eq(r->name, STR(SPAWN_APP_OPTION))) {
         fault("asked for another option");
     }
@@ -40,11 +37,8 @@ STATUS static enum status fake_option_show(void *context, const struct lang_opti
 
 STATUS static enum status fake_tab_new(void *context, const struct lang_tab_new *r, struct lang_tab_new_answer **answer,
                                 struct error *err) {
+    (void)err;
     struct fake_world *w = context;
-    if (w->app == nullptr) {
-        error_set(err, "the world was asked below Medium");
-        return status_failed;
-    }
     w->made++;
     w->detached = r->detached;
     w->native = r->native;
@@ -92,19 +86,6 @@ static struct spawn_tab tab(void) {
     };
 }
 
-// The process: below Medium or not, with the host answering host; what it asked the host is
-// kept, each word ending in '|'.
-struct process {
-    bool low;
-    const char *host;
-    size_t asks;
-    struct buf asked;
-};
-
-static bool fake_below(void *context) {
-    return ((struct process *)context)->low;
-}
-
 STATUS static enum status fake_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                              struct lang_strs *argv, struct error *err) {
     (void)context;
@@ -117,95 +98,19 @@ STATUS static enum status fake_role(void *context, str name, const str *args, si
     return status_ok;
 }
 
-STATUS static enum status fake_ask_host(void *context, const str *args, size_t count, struct buf *out, struct error *err) {
-    (void)err;
-    struct process *p = context;
-    p->asks++;
-    for (size_t i = 0; i < count; i++) {
-        buf_put(&p->asked, args[i]);
-        buf_put_byte(&p->asked, '|');
-    }
-    buf_put(out, str_from(p->host));
-    return status_ok;
-}
-
-// Opens t as though below Medium or not, with the host answering host.
-STATUS static enum status open_at(struct fake_world *w, const struct spawn_tab *t, struct process *p, uint32_t *got,
-                           struct error *err) {
+STATUS static enum status open_at(struct fake_world *w, const struct spawn_tab *t, uint32_t *got, struct error *err) {
     struct spawn_world world = {.option_show = fake_option_show, .tab_new = fake_tab_new, .context = w};
-    struct spawn_process process = {
-        .below = fake_below, .role = fake_role, .ask_host = fake_ask_host, .context = p};
+    struct spawn_process process = {.role = fake_role};
     return spawn_open_with(&world, t, &process, got, err);
 }
 
-static struct process process(bool low, const char *host) {
-    struct process p = {.low = low, .host = host};
-    buf_init(&p.asked, alloc_heap());
-    return p;
-}
-
-TEST(below_medium_asks_the_host) {
-    struct fake_world w = fake(nullptr);
-    struct process p = process(true, "@12");
-    struct spawn_tab t = tab();
-    uint32_t got = 0;
-    struct error err;
-    CHECK_EQ(open_at(&w, &t, &p, &got, &err), status_ok);
-    EXPECT_EQ(got, 12);
-    EXPECT_EQ(p.asks, 1);
-    EXPECT_STR_EQ(B(p.asked), STR("-session|abc-1|-C|D:\\repos\\claude-harness|-prompt-file|"
-                                  "C:\\Users\\n\\.claude-spawn\\fix-tabs-1.md|-name|fix-tabs|-followup|812|"
-                                  "-followup-from|claude-abc-1|"));
-    buf_drop(&p.asked);
-    fake_drop(&w);
-}
-
-TEST(below_medium_refusals) {
-    struct fake_world w = fake(nullptr);
-    struct error err;
-    uint32_t got = 0;
-    struct spawn_tab orphan = tab();
-    orphan.spawned_by = STR("");
-    struct process p = process(true, "@12");
-    EXPECT_NE(open_at(&w, &orphan, &p, &got, &err), status_ok);
-    struct spawn_tab spawner = tab();
-    spawner.spawner_name = STR("nelsonlaptop's session");
-    EXPECT_NE(open_at(&w, &spawner, &p, &got, &err), status_ok);
-    EXPECT_EQ(p.asks, 0);
-    buf_drop(&p.asked);
-    const char *answers[] = {"no tab here", "12", "@+5", "@4294967296", "@"};
-    for (size_t i = 0; i < sizeof answers / sizeof answers[0]; i++) {
-        struct process q = process(true, answers[i]);
-        struct spawn_tab t = tab();
-        if (open_at(&w, &t, &q, &got, &err) == status_ok) {
-            fault("took %s", answers[i]);
-        }
-        buf_drop(&q.asked);
-    }
-    fake_drop(&w);
-}
-
-TEST(a_host_that_prints_no_tab_is_quoted) {
-    struct fake_world w = fake(nullptr);
-    struct process p = process(true, "no tab\there");
-    struct spawn_tab t = tab();
-    uint32_t got = 0;
-    struct error err;
-    CHECK_NE(open_at(&w, &t, &p, &got, &err), status_ok);
-    EXPECT_STR_EQ(error_text(&err), STR("claude-harness open-window printed \"no tab\\there\", not a tab"));
-    buf_drop(&p.asked);
-    fake_drop(&w);
-}
-
-TEST(at_medium_asks_the_world) {
+TEST(a_tab_is_asked_of_the_world) {
     struct fake_world w = fake("claude-harness");
-    struct process p = process(false, "@12");
     struct spawn_tab t = tab();
     uint32_t got = 0;
     struct error err;
-    CHECK_EQ(open_at(&w, &t, &p, &got, &err), status_ok);
+    CHECK_EQ(open_at(&w, &t, &got, &err), status_ok);
     EXPECT_EQ(got, 7);
-    EXPECT_EQ(p.asks, 0);
     CHECK_EQ(w.made, 1);
     EXPECT(w.detached);
     // claude-harness runs in a native pane, not as ix.exe on a pseudo-console (ORD-1050).
@@ -215,34 +120,29 @@ TEST(at_medium_asks_the_world) {
     EXPECT_STR_EQ(B(w.working_directory), STR("D:\\repos\\claude-harness"));
     EXPECT_EQ(w.options, 4);
     EXPECT_EQ(w.environment, 0);
-    buf_drop(&p.asked);
     fake_drop(&w);
 }
 
 TEST(needs_claude_harness) {
     struct fake_world w = fake("claude-code");
-    struct process p = process(false, "@12");
     struct spawn_tab t = tab();
     uint32_t got = 0;
     struct error err;
-    CHECK_NE(open_at(&w, &t, &p, &got, &err), status_ok);
+    CHECK_NE(open_at(&w, &t, &got, &err), status_ok);
     EXPECT_STR_EQ(error_text(&err),
                   STR("the world's @claude-app is \"claude-code\": a spawned session runs in claude-harness"));
     EXPECT_EQ(w.made, 0);
-    buf_drop(&p.asked);
     fake_drop(&w);
 }
 
 TEST(a_tab_with_no_session_is_refused) {
     struct fake_world w = fake("claude-harness");
-    struct process p = process(false, "@12");
     struct spawn_tab t = tab();
     t.has_session = false;
     uint32_t got = 0;
     struct error err;
-    CHECK_NE(open_at(&w, &t, &p, &got, &err), status_ok);
+    CHECK_NE(open_at(&w, &t, &got, &err), status_ok);
     EXPECT_STR_EQ(error_text(&err), STR("no session to open the tab in"));
-    buf_drop(&p.asked);
     fake_drop(&w);
 }
 
@@ -345,16 +245,6 @@ TEST(parse_u32_is_gos) {
     EXPECT(!spawn_parse_u32(STR(""), &v));
     EXPECT(spawn_parse_u32(STR("007"), &v));
     EXPECT_EQ(v, 7);
-}
-
-TEST(the_c_port_has_no_host_to_ask) {
-    struct buf out;
-    buf_init(&out, alloc_heap());
-    struct error err;
-    str args[] = {STR("-session"), STR("s")};
-    CHECK_NE(spawn_ask_host(nullptr, args, 2, &out, &err), status_ok);
-    EXPECT_CONTAINS(error_text(&err), "ORD-166");
-    buf_drop(&out);
 }
 
 // The tab's words are this build's ix.exe with the role first; a test program is in no world's
