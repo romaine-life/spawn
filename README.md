@@ -53,7 +53,7 @@ if (spawn_open(&world, &tab, &id, &err) != status_ok) {
 
 ## Testing
 
-anvil/builder builds it and runs its tests under ASan and UBSan, with a leak check at exit:
+ix/builder builds it and runs its tests under ASan and UBSan, with a leak check at exit:
 
 ```powershell
 bootstrap test ix/spawn=<this checkout>   # in an ix/ix checkout (ix.md §8.1)
