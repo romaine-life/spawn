@@ -8,6 +8,7 @@
 
 #include <base.h>
 #include <language.h>
+#include <sessions/calls.h>
 #include <stdint.h>
 
 // One session to start. Every str is borrowed.
@@ -57,18 +58,17 @@ void spawn_options_drop(struct allocator *a, struct lang_pairs *options);
 STATUS enum status spawn_save_brief(str home, str stem, str prompt, int64_t now, int32_t utc_offset, struct buf *out,
                                     struct error *err);
 
-// What spawn_open asks of a world: a connection from the language's client (spawn_world_of), or
-// a caller's own (one that bounds each request in time, or a test's). An error is its text. The
-// answers are the caller's, freed with lang_free.
+// What spawn_open asks of the world: calls on the core through an app's line (spawn_world_of), or a caller's own (a
+// test's). An error is its text.
 struct spawn_world {
-    enum status (*option_show)(void *context, const struct lang_option_show *r, struct lang_options **answer,
-                               struct error *err);
-    enum status (*tab_new)(void *context, const struct lang_tab_new *r, struct lang_tab_new_answer **answer,
-                           struct error *err);
+    // A global session option's own text, appended to out; nothing for none.
+    enum status (*option)(void *context, str name, struct buf *out, struct error *err);
+    // A tab opened as how says; its id into *tab.
+    enum status (*tab_open)(void *context, const struct sessions_call_tab *how, uint32_t *tab, struct error *err);
     void *context;
 };
-// The world w as spawn asks it; w stays the caller's.
-struct spawn_world spawn_world_of(struct lang_world *w);
+// The world as an app's line to the core asks it (sessions_core_line_current); line stays the caller's.
+struct spawn_world spawn_world_of(struct sessions_door_line *line);
 
 // What spawn_open_with takes from the process it runs in; a test gives its own.
 struct spawn_process {

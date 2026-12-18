@@ -97,28 +97,29 @@ STATUS enum status spawn_save_brief(str home, str stem, str prompt, int64_t now,
 
 // ---- the world
 
-STATUS static enum status world_option_show(void *context, const struct lang_option_show *r, struct lang_options **answer,
-                                     struct error *err) {
-    struct lang_world_error werr;
-    if (lang_world_option_show(context, r, answer, &werr) != status_ok) {
-        *err = werr.text;
+// What spawn asks of the core, as calls on the app's line (kb ix-is-functions-commands-only-in-the-shell).
+STATUS static enum status world_option(void *context, str name, struct buf *out, struct error *err) {
+    struct sessions_call_option_at at = {.scope = lang_option_scope_session, .global = true};
+    struct sessions_call_error why;
+    if (sessions_call_option(context, &at, name, false, out, nullptr, &why) != status_ok) {
+        *err = why.error;
         return status_failed;
     }
     return status_ok;
 }
 
-STATUS static enum status world_tab_new(void *context, const struct lang_tab_new *r, struct lang_tab_new_answer **answer,
-                                 struct error *err) {
-    struct lang_world_error werr;
-    if (lang_world_tab_new(context, r, answer, &werr) != status_ok) {
-        *err = werr.text;
+STATUS static enum status world_tab_open(void *context, const struct sessions_call_tab *how, uint32_t *tab,
+                                         struct error *err) {
+    struct sessions_call_error why;
+    if (sessions_call_tab_new(context, how, tab, nullptr, &why) != status_ok) {
+        *err = why.error;
         return status_failed;
     }
     return status_ok;
 }
 
-struct spawn_world spawn_world_of(struct lang_world *w) {
-    return (struct spawn_world){.option_show = world_option_show, .tab_new = world_tab_new, .context = w};
+struct spawn_world spawn_world_of(struct sessions_door_line *line) {
+    return (struct spawn_world){.option = world_option, .tab_open = world_tab_open, .context = line};
 }
 
 // ---- the process
@@ -220,19 +221,6 @@ bool spawn_parse_u32(str s, uint32_t *out) {
     return true;
 }
 
-// The app the world's options name: a text value, as the Go's GetText reads it; empty for any
-// other kind or none.
-static str app_of(const struct lang_options *options) {
-    for (size_t i = 0; i < options->options.len; i++) {
-        const struct lang_option_value *o = &options->options.items[i];
-        if (str_eq(o->name, STR(SPAWN_APP_OPTION))) {
-            const str *text = o->value == nullptr ? nullptr : lang_value_get_text(o->value);
-            return text == nullptr ? STR("") : *text;
-        }
-    }
-    return STR("");
-}
-
 STATUS enum status spawn_open_with(const struct spawn_world *world, const struct spawn_tab *t,
                                    const struct spawn_process *p, uint32_t *tab, struct error *err) {
     if (!t->has_session) {
@@ -240,24 +228,23 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
         return status_failed;
     }
     struct allocator *a = alloc_heap();
-    struct lang_options *options = nullptr;
-    struct lang_option_show show = {
-        .global = true, .name = STR(SPAWN_APP_OPTION), .has_name = true, .quiet = true};
-    if (world->option_show(world->context, &show, &options, err) != status_ok) {
+    struct buf app;
+    buf_init(&app, a);
+    if (world->option(world->context, STR(SPAWN_APP_OPTION), &app, err) != status_ok) {
+        buf_drop(&app);
         return status_failed;
     }
-    str app = app_of(options);
-    if (!str_eq(app, STR("claude-harness"))) {
+    if (!str_eq(buf_str(&app), STR("claude-harness"))) {
         struct buf q;
         buf_init(&q, a);
-        go_quote(app, &q);
+        go_quote(buf_str(&app), &q);
         error_set(err, "the world's " SPAWN_APP_OPTION " is %.*s: a spawned session runs in claude-harness", (int)q.len,
                   q.ptr);
         buf_drop(&q);
-        lang_free(a, &lang_options_desc, options);
+        buf_drop(&app);
         return status_failed;
     }
-    lang_free(a, &lang_options_desc, options);
+    buf_drop(&app);
     str args[4] = {STR("-prompt-file"), t->brief};
     size_t count = 2;
     if (t->name.len > 0) {
@@ -274,16 +261,17 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
     lang_target_set_session(&target, &session);
     // A native pane (-N): claude-harness runs in the world's process and draws on the pane's channel,
     // never a process on a pseudo-console (kb c-world-native-panes-now, ORD-1050).
-    struct lang_tab_new r = {.target = &target, .detached = true, .program = &program, .native = true};
-    spawn_tab_options(t, a, &r.options);
-    struct lang_tab_new_answer *made = nullptr;
-    enum status s = world->tab_new(world->context, &r, &made, err);
-    spawn_options_drop(a, &r.options);
+    struct lang_pairs options = {0};
+    spawn_tab_options(t, a, &options);
+    struct sessions_call_tab how = {.in = &target,
+                                    .detached = true,
+                                    .program = &program,
+                                    .native = true,
+                                    .options = options.items,
+                                    .noptions = options.len};
+    enum status s = world->tab_open(world->context, &how, tab, err);
+    spawn_options_drop(a, &options);
     lang_strs_drop(a, &program.argv);
-    if (s == status_ok) {
-        *tab = made != nullptr && made->tab != nullptr ? made->tab->id : 0;
-        lang_free(a, &lang_tab_new_answer_desc, made);
-    }
     return s;
 }
 

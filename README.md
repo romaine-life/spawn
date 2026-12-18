@@ -16,8 +16,8 @@ agent-tools' `spawn` package until shared packages got repositories of their own
 - `spawn_save_brief(home, stem, prompt, now, utc_offset, &file, &err)`: writes the brief and
   appends its path.
 - `spawn_open(&world, &tab, &id, &err)`: asks the world for the tab, running the world's
-  claude-harness role on that brief. `spawn_world_of(w)` makes a `struct spawn_world` of the
-  language's `struct lang_world`; a caller that bounds each request in time gives its own.
+  claude-harness role on that brief. `spawn_world_of(line)` makes a `struct spawn_world` of an
+  app's line to the core, whose calls it makes; a test gives its own.
   `spawn_open_with` takes how a role starts, for a test.
 
 ## Using it
@@ -26,7 +26,7 @@ Name `ix/spawn` in a component's `uses`, and include `<spawn.h>`:
 
 ```c
 struct spawn_tab tab = {.session = 3, .has_session = true, .dir = STR("D:\\repos\\x"), .brief = buf_str(&file)};
-struct spawn_world world = spawn_world_of(w);
+struct spawn_world world = spawn_world_of(sessions_core_line_current());
 uint32_t id = 0;
 struct error err;
 if (spawn_open(&world, &tab, &id, &err) != status_ok) {
