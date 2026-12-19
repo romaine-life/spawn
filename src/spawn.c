@@ -2,6 +2,7 @@
 // the world, or by the session's claude-harness host below Medium integrity.
 #include "spawn.h"
 
+#include <base/dates.h>
 #include <platform.h>
 
 void spawn_tab_options(const struct spawn_tab *t, struct allocator *a, struct lang_pairs *out) {
@@ -36,32 +37,6 @@ void spawn_options_drop(struct allocator *a, struct lang_pairs *options) {
 
 // ---- the brief
 
-// The civil date of a day counted from 1970-01-01 (Howard Hinnant's civil_from_days).
-static void civil_from_days(int64_t days, int64_t *year, int *month, int *day) {
-    days += 719468;
-    int64_t era = (days >= 0 ? days : days - 146096) / 146097;
-    int64_t doe = days - era * 146097;
-    int64_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-    int64_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    int64_t mp = (5 * doy + 2) / 153;
-    *day = (int)(doy - (153 * mp + 2) / 5 + 1);
-    *month = (int)(mp < 10 ? mp + 3 : mp - 9);
-    *year = yoe + era * 400 + (*month <= 2 ? 1 : 0);
-}
-
-// now at utc_offset as Go's "20060102-150405" writes it, appended to out.
-static void stamp(int64_t now, int32_t utc_offset, struct buf *out) {
-    int64_t t = now + utc_offset;
-    int64_t days = t >= 0 ? t / 86400 : -((-t + 86399) / 86400);
-    int64_t secs = t - days * 86400;
-    int64_t year = 0;
-    int month = 0;
-    int day = 0;
-    civil_from_days(days, &year, &month, &day);
-    buf_format(out, "%04lld%02d%02d-%02d%02d%02d", (long long)year, month, day, (int)(secs / 3600),
-               (int)(secs / 60 % 60), (int)(secs % 60));
-}
-
 STATUS enum status spawn_save_brief(str home, str stem, str prompt, int64_t now, int32_t utc_offset, struct buf *out,
                                     struct error *err) {
     struct allocator *a = alloc_heap();
@@ -78,7 +53,7 @@ STATUS enum status spawn_save_brief(str home, str stem, str prompt, int64_t now,
     if (s == status_ok) {
         buf_put(&name, stem);
         buf_put_byte(&name, '-');
-        stamp(now, utc_offset, &name);
+        date_format(&name, (struct date_moment){.unix = now, .offset = utc_offset}, "20060102-150405");
         buf_put(&name, STR(".md"));
         platform_path_join(&file, buf_str(&dir), buf_str(&name));
         buf_put(&text, prompt);
