@@ -90,7 +90,8 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
 STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                               struct lang_strs *argv, struct error *err);
 
-// A decimal uint32 as Go's strconv.ParseUint(s, 10, 32) takes one: digits only, no sign.
+// A decimal uint32 as Go's strconv.ParseUint(s, 10, 32) takes one: digits only, no sign (base's
+// decimal_parse_u64 with UINT32_MAX).
 bool spawn_parse_u32(str s, uint32_t *out);
 
 #endif

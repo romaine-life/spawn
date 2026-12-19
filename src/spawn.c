@@ -2,6 +2,7 @@
 // the world, or by the session's claude-harness host below Medium integrity.
 #include "spawn.h"
 
+#include <base/codec.h>
 #include <base/dates.h>
 #include <platform.h>
 
@@ -161,19 +162,9 @@ static void go_quote(str s, struct buf *out) {
 }
 
 bool spawn_parse_u32(str s, uint32_t *out) {
-    if (s.len == 0) {
+    uint64_t v;
+    if (!decimal_parse_u64(s, UINT32_MAX, &v)) {
         return false;
-    }
-    uint64_t v = 0;
-    for (size_t i = 0; i < s.len; i++) {
-        char c = s.ptr[i];
-        if (c < '0' || c > '9') {
-            return false;
-        }
-        v = v * 10 + (uint64_t)(c - '0');
-        if (v > UINT32_MAX) {
-            return false;
-        }
     }
     *out = (uint32_t)v;
     return true;
