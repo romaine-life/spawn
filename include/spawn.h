@@ -72,9 +72,8 @@ struct spawn_world spawn_world_of(struct sessions_door_line *line);
 
 // What spawn_open_with takes from the process it runs in; a test gives its own.
 struct spawn_process {
-    // The argv that starts role name with args, appended to argv (from a): this build's ix.exe
-    // with the role first, never a name looked up on PATH nor the link this process was started
-    // by (ix.md 2.1, lang_self_file).
+    // The words that start app name with args, appended to argv (from a): the app itself, typed,
+    // then its words; never ix.exe's path, a file or a command line (kb ix-names-concepts-not-words).
     enum status (*role)(void *context, str name, const str *args, size_t count, struct allocator *a,
                         struct lang_strs *argv, struct error *err);
     void *context;
@@ -87,7 +86,7 @@ STATUS enum status spawn_open(const struct spawn_world *world, const struct spaw
 STATUS enum status spawn_open_with(const struct spawn_world *world, const struct spawn_tab *t,
                                    const struct spawn_process *p, uint32_t *tab, struct error *err);
 
-// The argv that starts a role in this build, which spawn_open uses.
+// [name, args]: the app itself with its words, which spawn_open uses. It never fails.
 STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                               struct lang_strs *argv, struct error *err);
 

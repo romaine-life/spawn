@@ -127,31 +127,14 @@ struct spawn_world spawn_world_of(struct sessions_door_line *line) {
 STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                               struct lang_strs *argv, struct error *err) {
     (void)context;
-    struct buf exe;
-    struct buf file;
-    buf_init(&exe, alloc_heap());
-    buf_init(&file, alloc_heap());
-    // This build's ix.exe with the role first: the words of a role call, which the tab starts in
-    // process in a native pane (spawn_open_with's -N).
-    struct error why;
-    enum status s = platform_current_exe(&exe, &why);
-    if (s == status_ok) {
-        s = lang_self_file(buf_str(&exe), &file, &why);
+    (void)err;
+    // The app itself, typed, with its words: the tab starts it in process in a native pane
+    // (spawn_open_with's -N). Never ix.exe's path or a command line (kb ix-names-concepts-not-words).
+    lang_strs_push(a, argv, name);
+    for (size_t i = 0; i < count; i++) {
+        lang_strs_push(a, argv, args[i]);
     }
-    if (s != status_ok) {
-        error_set(err, "starting %.*s: %.*s", (int)name.len, name.ptr, (int)error_text(&why).len,
-                  error_text(&why).ptr);
-    }
-    if (s == status_ok) {
-        lang_strs_push(a, argv, buf_str(&file));
-        lang_strs_push(a, argv, name);
-        for (size_t i = 0; i < count; i++) {
-            lang_strs_push(a, argv, args[i]);
-        }
-    }
-    buf_drop(&file);
-    buf_drop(&exe);
-    return s;
+    return status_ok;
 }
 
 // ---- opening the tab
