@@ -41,7 +41,7 @@ if (spawn_open(&world, &tab, &id, &err) != status_ok) {
 | `save_brief(home, stem, prompt, &now)` | `spawn_save_brief(home, stem, prompt, now, utc_offset, &out, &err)` |
 | `World`, `impl World for lang::World` | `struct spawn_world`, `spawn_world_of` |
 | `Process`, `open`, `open_with` | `spawn_open` (the tab holds a typed run, so there is no process to give) |
-| `role` | `spawn_role` |
+| `role` | none: every tab opened holds its app's run, typed (strip's checker opens claude-harness's window so) |
 | `parse_u32` | `spawn_parse_u32` |
 
 ## What differs from the Rust

@@ -75,10 +75,6 @@ struct spawn_world spawn_world_of(struct sessions_door_line *line);
 STATUS enum status spawn_open(const struct spawn_world *world, const struct spawn_tab *t, uint32_t *tab,
                               struct error *err);
 
-// [name, args]: the app itself with its words, appended to argv (from a). It never fails.
-STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
-                              struct lang_strs *argv, struct error *err);
-
 // A decimal uint32 as Go's strconv.ParseUint(s, 10, 32) takes one: digits only, no sign (base's
 // decimal_parse_u64 with UINT32_MAX).
 bool spawn_parse_u32(str s, uint32_t *out);

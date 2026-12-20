@@ -98,20 +98,6 @@ struct spawn_world spawn_world_of(struct sessions_door_line *line) {
     return (struct spawn_world){.option = world_option, .tab_open = world_tab_open, .context = line};
 }
 
-// ---- the process
-
-STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
-                              struct lang_strs *argv, struct error *err) {
-    (void)context;
-    (void)err;
-    // The app itself with its words, never ix.exe's path or a command line; a tab spawn opens runs its window typed.
-    lang_strs_push(a, argv, name);
-    for (size_t i = 0; i < count; i++) {
-        lang_strs_push(a, argv, args[i]);
-    }
-    return status_ok;
-}
-
 // ---- opening the tab
 
 // s as Go's %q writes it, appended to out: printable ASCII as it is, the usual escapes, other
