@@ -70,23 +70,12 @@ struct spawn_world {
 // The world as an app's line to the core asks it (sessions_core_line_current); line stays the caller's.
 struct spawn_world spawn_world_of(struct sessions_door_line *line);
 
-// What spawn_open_with takes from the process it runs in; a test gives its own.
-struct spawn_process {
-    // The words that start app name with args, appended to argv (from a): the app itself, typed,
-    // then its words; never ix.exe's path, a file or a command line (kb ix-names-concepts-not-words).
-    enum status (*role)(void *context, str name, const str *args, size_t count, struct allocator *a,
-                        struct lang_strs *argv, struct error *err);
-    void *context;
-};
-
-// Opens the tab, in the background, and sets *tab to it.
+// Opens the tab, in the background, and sets *tab to it: its pane runs claude-harness's window typed
+// (ClaudeHarnessWindow: the folder, the brief as its first message, the name), never claude-harness's name and words.
 STATUS enum status spawn_open(const struct spawn_world *world, const struct spawn_tab *t, uint32_t *tab,
                               struct error *err);
-// spawn_open with the process's facts given.
-STATUS enum status spawn_open_with(const struct spawn_world *world, const struct spawn_tab *t,
-                                   const struct spawn_process *p, uint32_t *tab, struct error *err);
 
-// [name, args]: the app itself with its words, which spawn_open uses. It never fails.
+// [name, args]: the app itself with its words, appended to argv (from a). It never fails.
 STATUS enum status spawn_role(void *context, str name, const str *args, size_t count, struct allocator *a,
                               struct lang_strs *argv, struct error *err);
 

@@ -104,8 +104,7 @@ STATUS enum status spawn_role(void *context, str name, const str *args, size_t c
                               struct lang_strs *argv, struct error *err) {
     (void)context;
     (void)err;
-    // The app itself, typed, with its words: the tab starts it in process in a native pane
-    // (spawn_open_with's -N). Never ix.exe's path or a command line (kb ix-names-concepts-not-words).
+    // The app itself with its words, never ix.exe's path or a command line; a tab spawn opens runs its window typed.
     lang_strs_push(a, argv, name);
     for (size_t i = 0; i < count; i++) {
         lang_strs_push(a, argv, args[i]);
@@ -170,8 +169,8 @@ bool spawn_parse_u32(str s, uint32_t *out) {
     return true;
 }
 
-STATUS enum status spawn_open_with(const struct spawn_world *world, const struct spawn_tab *t,
-                                   const struct spawn_process *p, uint32_t *tab, struct error *err) {
+STATUS enum status spawn_open(const struct spawn_world *world, const struct spawn_tab *t, uint32_t *tab,
+                              struct error *err) {
     if (!t->has_session) {
         error_set(err, "no session to open the tab in");
         return status_failed;
@@ -194,17 +193,12 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
         return status_failed;
     }
     buf_drop(&app);
-    str args[4] = {STR("-prompt-file"), t->brief};
-    size_t count = 2;
-    if (t->name.len > 0) {
-        args[count++] = STR("-name");
-        args[count++] = t->name;
-    }
+    // claude-harness's window, typed (kb ix-names-concepts-not-words): its folder, its brief as its first message and
+    // its name, no words.
+    struct lang_claude_harness_window window = {.dir = t->dir, .name = t->name, .prompt_file = t->brief};
+    struct lang_app_run run = {0};
+    lang_app_run_set_claude_harness_window(&run, &window);
     struct lang_program program = {.working_directory = t->dir};
-    if (p->role(p->context, STR("claude-harness"), args, count, a, &program.argv, err) != status_ok) {
-        lang_strs_drop(a, &program.argv);
-        return status_failed;
-    }
     struct lang_session_id session = {.id = t->session};
     struct lang_target target = {0};
     lang_target_set_session(&target, &session);
@@ -215,17 +209,11 @@ STATUS enum status spawn_open_with(const struct spawn_world *world, const struct
     struct sessions_call_tab how = {.in = &target,
                                     .detached = true,
                                     .program = &program,
+                                    .run = &run,
                                     .native = true,
                                     .options = options.items,
                                     .noptions = options.len};
     enum status s = world->tab_open(world->context, &how, tab, err);
     spawn_options_drop(a, &options);
-    lang_strs_drop(a, &program.argv);
     return s;
-}
-
-STATUS enum status spawn_open(const struct spawn_world *world, const struct spawn_tab *t, uint32_t *tab,
-                              struct error *err) {
-    struct spawn_process p = {.role = spawn_role};
-    return spawn_open_with(world, t, &p, tab, err);
 }

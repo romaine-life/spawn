@@ -15,10 +15,10 @@ agent-tools' `spawn` package until shared packages got repositories of their own
 
 - `spawn_save_brief(home, stem, prompt, now, utc_offset, &file, &err)`: writes the brief and
   appends its path.
-- `spawn_open(&world, &tab, &id, &err)`: asks the world for the tab, running the world's
-  claude-harness role on that brief. `spawn_world_of(line)` makes a `struct spawn_world` of an
-  app's line to the core, whose calls it makes; a test gives its own.
-  `spawn_open_with` takes how a role starts, for a test.
+- `spawn_open(&world, &tab, &id, &err)`: asks the world for the tab, holding claude-harness's window
+  on that brief as a typed run (`ClaudeHarnessWindow`, SES-1020), never its name and words.
+  `spawn_world_of(line)` makes a `struct spawn_world` of an app's line to the core, whose calls it
+  makes; a test gives its own.
 
 ## Using it
 
@@ -40,7 +40,7 @@ if (spawn_open(&world, &tab, &id, &err) != status_ok) {
 | `OPTION_*`, `APP_OPTION` | `SPAWN_OPTION_*`, `SPAWN_APP_OPTION` |
 | `save_brief(home, stem, prompt, &now)` | `spawn_save_brief(home, stem, prompt, now, utc_offset, &out, &err)` |
 | `World`, `impl World for lang::World` | `struct spawn_world`, `spawn_world_of` |
-| `Process`, `open`, `open_with` | `struct spawn_process`, `spawn_open`, `spawn_open_with` |
+| `Process`, `open`, `open_with` | `spawn_open` (the tab holds a typed run, so there is no process to give) |
 | `role` | `spawn_role` |
 | `parse_u32` | `spawn_parse_u32` |
 
