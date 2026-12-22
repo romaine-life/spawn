@@ -2,6 +2,7 @@
 // the world, or by the session's claude-harness host below Medium integrity.
 #include "spawn.h"
 
+#include <base/ascii.h>
 #include <base/codec.h>
 #include <base/dates.h>
 #include <platform.h>
@@ -100,52 +101,6 @@ struct spawn_world spawn_world_of(struct sessions_door_line *line) {
 
 // ---- opening the tab
 
-// s as Go's %q writes it, appended to out: printable ASCII as it is, the usual escapes, other
-// control bytes as \x; bytes from 0x80 as they are.
-static void go_quote(str s, struct buf *out) {
-    buf_put_byte(out, '"');
-    for (size_t i = 0; i < s.len; i++) {
-        unsigned char c = (unsigned char)s.ptr[i];
-        switch (c) {
-        case '"':
-            buf_put(out, STR("\\\""));
-            break;
-        case '\\':
-            buf_put(out, STR("\\\\"));
-            break;
-        case '\a':
-            buf_put(out, STR("\\a"));
-            break;
-        case '\b':
-            buf_put(out, STR("\\b"));
-            break;
-        case '\f':
-            buf_put(out, STR("\\f"));
-            break;
-        case '\n':
-            buf_put(out, STR("\\n"));
-            break;
-        case '\r':
-            buf_put(out, STR("\\r"));
-            break;
-        case '\t':
-            buf_put(out, STR("\\t"));
-            break;
-        case '\v':
-            buf_put(out, STR("\\v"));
-            break;
-        default:
-            if (c < 0x20 || c == 0x7F) {
-                buf_format(out, "\\x%02x", c);
-            } else {
-                buf_put_byte(out, (char)c);
-            }
-            break;
-        }
-    }
-    buf_put_byte(out, '"');
-}
-
 bool spawn_parse_u32(str s, uint32_t *out) {
     uint64_t v;
     if (!decimal_parse_u64(s, UINT32_MAX, &v)) {
@@ -171,7 +126,7 @@ STATUS enum status spawn_open(const struct spawn_world *world, const struct spaw
     if (!str_eq(buf_str(&app), STR("claude-harness"))) {
         struct buf q;
         buf_init(&q, a);
-        go_quote(buf_str(&app), &q);
+        ascii_quote(&q, ascii_quote_go, buf_str(&app));
         error_set(err, "the world's " SPAWN_APP_OPTION " is %.*s: a spawned session runs in claude-harness", (int)q.len,
                   q.ptr);
         buf_drop(&q);
