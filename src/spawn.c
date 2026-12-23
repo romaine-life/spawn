@@ -5,7 +5,7 @@
 #include <base/ascii.h>
 #include <base/codec.h>
 #include <base/dates.h>
-#include <platform.h>
+#include <platform/file.h>
 
 void spawn_tab_options(const struct spawn_tab *t, struct allocator *a, struct lang_pairs *out) {
     lang_pairs_set(a, out, STR(SPAWN_OPTION_SPAWN_BRIEF), t->brief);
