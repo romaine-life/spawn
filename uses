@@ -10,3 +10,6 @@ ix/platform
 ix/logline
 # What it asks of the core, as calls on the app's line (sessions/calls.h).
 ix/sessions
+# The checkout of a repo a session is started on by its name (ixgit_checkout). Its header includes ix/libgit2-world's.
+ix/git
+ix/libgit2-world
