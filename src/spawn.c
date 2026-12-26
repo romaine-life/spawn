@@ -54,7 +54,7 @@ STATUS enum status spawn_folder(str dir, struct buf *folder, struct error *err) 
                   (int)dir.len, dir.ptr);
         return status_failed;
     }
-    return ixgit_checkout(repos, dir, folder, err);
+    return ixgit_start_in(repos, dir, folder, err);
 }
 
 // ---- the brief

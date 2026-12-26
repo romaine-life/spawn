@@ -52,7 +52,7 @@ void spawn_tab_options(const struct spawn_tab *t, struct allocator *a, struct la
 void spawn_options_drop(struct allocator *a, struct lang_pairs *options);
 
 // The folder a session asked for on dir starts in, appended: dir itself; for one of ix's repos by its name
-// (<owner>/<repo>) its checkout among this PC's repos, made of ix's copy when there is none; for no dir the repos' folder.
+// (<owner>/<repo>) the one ix/git gives for it (ixgit_start_in); for no dir the repos' folder.
 // A folder that isn't there is refused, so nobody waits for a session that can't start.
 STATUS enum status spawn_folder(str dir, struct buf *folder, struct error *err);
 
