@@ -14,7 +14,7 @@ agent-tools' `spawn` package until shared packages got repositories of their own
 [AHT-258](https://openproject.home.romaine.life/wp/AHT-258)); strip and claude-pane use it.
 
 - `spawn_folder(dir, &folder, &err)`: the folder it starts in: `dir`, or for one of ix's repos by its name
-  (`ix/git`) its checkout, made of ix's copy when there is none. A folder that isn't there is refused.
+  (`ix/git`) the one ix/git gives for it (`ixgit_start_in`: no file is written). A folder that isn't there is refused.
 - `spawn_save_brief(home, stem, prompt, now, utc_offset, &file, &err)`: writes the brief and
   appends its path.
 - `spawn_open(&world, &tab, &id, &err)`: asks the world for the tab, holding claude-harness's window
