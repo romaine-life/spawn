@@ -5,7 +5,9 @@
 #include <base/ascii.h>
 #include <base/codec.h>
 #include <base/dates.h>
+#include <ixgit.h>
 #include <platform/file.h>
+#include <platform/folders.h>
 
 void spawn_tab_options(const struct spawn_tab *t, struct allocator *a, struct lang_pairs *out) {
     lang_pairs_set(a, out, STR(SPAWN_OPTION_SPAWN_BRIEF), t->brief);
@@ -35,6 +37,24 @@ void spawn_options_drop(struct allocator *a, struct lang_pairs *options) {
         ALLOC_DROP(a, options->items, options->len);
     }
     *options = (struct lang_pairs){0};
+}
+
+// ---- the folder
+
+STATUS enum status spawn_folder(str dir, struct buf *folder, struct error *err) {
+    const str repos = platform_folder(platform_folder_repos);
+    if (dir.len == 0) {
+        dir = repos;
+    }
+    if (platform_is_dir(dir)) {
+        return platform_path_absolute(dir, folder, err);
+    }
+    if (platform_path_is_absolute(dir)) {
+        error_set(err, "no folder %.*s to start the session in; one of ix's repos goes by its name, as ix/git",
+                  (int)dir.len, dir.ptr);
+        return status_failed;
+    }
+    return ixgit_checkout(repos, dir, folder, err);
 }
 
 // ---- the brief

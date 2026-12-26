@@ -16,7 +16,7 @@ struct spawn_tab {
     // The session the tab opens in; has_session false for none.
     uint32_t session;
     bool has_session;
-    // The folder the session starts in.
+    // The folder the session starts in (spawn_folder's).
     str dir;
     // The session's name from its first moment (ATC-190); empty lets claude-harness name it.
     str name;
@@ -50,6 +50,11 @@ struct spawn_tab {
 // the brief always. Given back with spawn_options_drop.
 void spawn_tab_options(const struct spawn_tab *t, struct allocator *a, struct lang_pairs *out);
 void spawn_options_drop(struct allocator *a, struct lang_pairs *options);
+
+// The folder a session asked for on dir starts in, appended: dir itself; for one of ix's repos by its name
+// (<owner>/<repo>) its checkout among this PC's repos, made of ix's copy when there is none; for no dir the repos' folder.
+// A folder that isn't there is refused, so nobody waits for a session that can't start.
+STATUS enum status spawn_folder(str dir, struct buf *folder, struct error *err);
 
 // Writes prompt to <home>/.claude-spawn/<stem>-<stamp>.md, where a spawned session's starting
 // prompt is kept (claude-transcripts recognises a launch by it), and appends the file to out. The
