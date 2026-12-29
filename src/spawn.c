@@ -157,7 +157,7 @@ STATUS enum status spawn_open(const struct spawn_world *world, const struct spaw
     // claude-harness's window, typed (kb ix-names-concepts-not-words): its folder, its brief as its first message and
     // its name, no words.
     struct lang_claude_harness_window window = {.dir = t->dir, .name = t->name, .prompt_file = t->brief,
-                                              .workspace = t->workspace, .resume = t->resume};
+                                              .workspace = t->workspace, .resume = t->resume, .here = t->here};
     struct lang_app_run run = {0};
     lang_app_run_set_claude_harness_window(&run, &window);
     struct lang_program program = {.working_directory = t->dir};

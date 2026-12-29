@@ -33,6 +33,8 @@ struct spawn_tab {
     str follow_up_from;
     // The repo (<owner>/<repo>) it works on in a workspace of its own in the home cluster; empty for a session of this PC.
     str workspace;
+    // Its tools run on this PC, also while new sessions get a workspace by themselves.
+    bool here;
     // The session it goes on with, the brief its next message; empty for a new one.
     str resume;
 };
