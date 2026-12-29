@@ -31,6 +31,10 @@ struct spawn_tab {
     // A follow-up's work package (strip spawn) and the session that filed it.
     str follow_up;
     str follow_up_from;
+    // The repo (<owner>/<repo>) it works on in a workspace of its own in the home cluster; empty for a session of this PC.
+    str workspace;
+    // The session it goes on with, the brief its next message; empty for a new one.
+    str resume;
 };
 
 // The new tab's facts, set as its options by the TabNew that opens it, before its program starts,
