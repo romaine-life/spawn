@@ -18,7 +18,8 @@ agent-tools' `spawn` package until shared packages got repositories of their own
 - `spawn_save_brief(home, stem, prompt, now, utc_offset, &file, &err)`: writes the brief and
   appends its path.
 - `spawn_open(&world, &tab, &id, &err)`: asks the world for the tab, holding claude-harness's window
-  on that brief as a typed run (`ClaudeHarnessWindow`, SES-1020), never its name and words.
+  on that brief as a typed run (`ClaudeHarnessWindow`, SES-1020), never its name and words. It opens in the
+  background, unless `show_to` names the client to switch to it: one the person there asked for by a key.
   `spawn_world_of(line)` makes a `struct spawn_world` of an app's line to the core, whose calls it
   makes; a test gives its own.
 

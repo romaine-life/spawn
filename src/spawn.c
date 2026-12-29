@@ -174,7 +174,8 @@ STATUS enum status spawn_open(const struct spawn_world *world, const struct spaw
                                     .run = &run,
                                     .native = true,
                                     .options = options.items,
-                                    .noptions = options.len};
+                                    .noptions = options.len,
+                                    .show_to = t->show_to};
     enum status s = world->tab_open(world->context, &how, tab, err);
     spawn_options_drop(a, &options);
     return s;

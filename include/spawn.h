@@ -37,6 +37,9 @@ struct spawn_tab {
     bool here;
     // The session it goes on with, the brief its next message; empty for a new one.
     str resume;
+    // The client switched to the tab once it has drawn, for one the person at it asked for; empty: it opens in the
+    // background.
+    str show_to;
 };
 
 // The new tab's facts, set as its options by the TabNew that opens it, before its program starts,
@@ -81,8 +84,9 @@ struct spawn_world {
 // The world as an app's line to the core asks it (sessions_core_line_current); line stays the caller's.
 struct spawn_world spawn_world_of(struct sessions_door_line *line);
 
-// Opens the tab, in the background, and sets *tab to it: its pane runs claude-harness's window typed
-// (ClaudeHarnessWindow: the folder, the brief as its first message, the name), never claude-harness's name and words.
+// Opens the tab, in the background unless show_to names who is to see it, and sets *tab to it: its pane runs
+// claude-harness's window typed (ClaudeHarnessWindow: the folder, the brief as its first message, the name), never
+// claude-harness's name and words.
 STATUS enum status spawn_open(const struct spawn_world *world, const struct spawn_tab *t, uint32_t *tab,
                               struct error *err);
 
